@@ -9,7 +9,7 @@ export default function NotFound(): JSX.Element {
         Page not found
       </h2>
       <p className="text-xl text-gray-700 text-center mb-8">
-        Oops, the page for <code>{location.pathname}</code> doe not exist (yet).
+        Oops, the page for <code>{location.pathname}</code> does not exist (yet).
       </p>
 
       <div className="text-center mt-8">
