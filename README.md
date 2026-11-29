@@ -102,7 +102,7 @@ cd frontend && npm ci
 
 `npm ci` installs exactly what `package-lock.json` specifies. `npm install` can rewrite the lockfile, so only use it when you mean to change dependencies.
 
-Then install the git hooks, which run ruff and pytest before every commit:
+Then install the git hooks, which run ruff and pytest (backend) and ESLint (frontend) before every commit:
 
 ```bash
 uv tool install pre-commit
