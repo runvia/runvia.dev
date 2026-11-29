@@ -7,17 +7,18 @@ import { defineConfig } from "eslint/config";
 
 
 export default defineConfig([
-  { ignores: ["dist/**", "build/**"] },
-  pluginReact.configs.flat.recommended,
+  { ignores: ["dist/**"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  pluginReact.configs.flat.recommended,
-  pluginReact.configs.flat["jsx-runtime"],
-  reactHooks.configs.flat.recommended,
   {
     files: ["src/**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },
     settings: { react: { version: "detect"} },
+    extends: [
+      pluginReact.configs.flat.recommended,
+      pluginReact.configs.flat["jsx-runtime"],
+      reactHooks.configs.flat.recommended,
+    ]
   },
   {
     files: ["*.config.{js,mjs,ts}"],
