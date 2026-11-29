@@ -13,10 +13,9 @@ def ensure_default_admin(
     if username is None:
         username = get_settings().admin_username
     if password is None:
-        if get_settings().admin_password is None:
-            password = get_settings().admin_password
-        else:
-            password = get_settings().admin_password.get_secret_value()
+        admin_password = get_settings().admin_password
+        if admin_password is not None:
+            password = admin_password.get_secret_value()
 
     if not username or not password:
         print("[startup] Skipping admin seed: ADMIN_USERNAME/PASSWORD not set")

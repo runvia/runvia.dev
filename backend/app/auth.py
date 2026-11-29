@@ -53,7 +53,7 @@ def authenticate_user(session: Session, username: str, password: str) -> User | 
     return user
 
 
-def create_access_token(data: dict, expires_delta: timedelta | None = None):
+def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
     """Creates the jwt token"""
     to_encode = data.copy()
     expire = datetime.now(UTC) + (expires_delta or timedelta(minutes=15))
@@ -80,7 +80,7 @@ def get_user_from_token(session: Session, token: str) -> User | None:
 async def get_current_user(
     session: Annotated[Session, Depends(get_session)],
     token: Annotated[str, Depends(oauth2_scheme)],
-):
+) -> User:
     """async function that gets the current user"""
     credentials_exception = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,

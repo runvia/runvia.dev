@@ -12,7 +12,7 @@ router = APIRouter()
 
 
 @router.get("", response_model=CVDetail, tags=["CV"])
-def get_cv(db: Annotated[Session, Depends(get_session)]):
+def get_cv(db: Annotated[Session, Depends(get_session)]) -> CV:
     """Return my CV Data."""
     query = select(CV).options(
         selectinload(CV.experience),

@@ -14,7 +14,7 @@ from app.db import engine
 
 
 class JWTAdminAuth(AuthenticationBackend):
-    def __init__(self, secret_key):
+    def __init__(self, secret_key: str) -> None:
         super().__init__(secret_key=secret_key)
 
     async def login(self, request: Request) -> bool:
@@ -23,7 +23,12 @@ class JWTAdminAuth(AuthenticationBackend):
         password = form.get("password")
 
         # 1) ensure we actually got values
-        if not username or not password:
+        if (
+            not isinstance(username, str)
+            or not isinstance(password, str)
+            or not username
+            or not password
+        ):
             return False
 
         # 2) now call your existing auth logic

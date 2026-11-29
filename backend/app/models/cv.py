@@ -23,7 +23,7 @@ class CV(SQLModel, table=True):
     education: list["EducationItem"] = Relationship(back_populates="cv")
     skills: list["SkillItem"] = Relationship(back_populates="cvs", link_model=CVSkill)
 
-    def __repr__(self):
+    def __repr__(self) -> str:
         return self.name
 
 

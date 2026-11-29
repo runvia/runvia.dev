@@ -6,5 +6,5 @@ router = APIRouter()
 
 
 @router.get("", dependencies=[Depends(get_current_user)])
-def read_secret():
+def read_secret() -> dict[str, str]:
     return {"secret": "🔒 top-secret data"}

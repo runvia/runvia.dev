@@ -1,6 +1,7 @@
 from datetime import date
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, conint
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.cv import SkillCategory
 
@@ -57,7 +58,7 @@ class SkillCreate(BaseModel):
     name: str
     proficiency: str  # whatever you already use
     category: SkillCategory | None = None
-    years_experience: conint(ge=0) | None = None
+    years_experience: Annotated[int, Field(ge=0)] | None = None
     last_used: date | None = None
     tools: list[str] = Field(default_factory=list)
     description: str | None = Field(default=None, max_length=300)

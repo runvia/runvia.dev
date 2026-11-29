@@ -1,5 +1,6 @@
 # app/main.py
 
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import APIRouter, FastAPI
@@ -23,7 +24,7 @@ from app.startup import ensure_default_admin
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     ensure_default_admin()
     yield
 
@@ -122,7 +123,7 @@ class UserAdmin(ModelView, model=User):
         },
     }
 
-    async def on_model_change(self, data, model, is_created, request):
+    async def on_model_change(self, data, model, is_created, request) -> None:
         if data.get("hashed_password"):
             data["hashed_password"] = hash_password(data["hashed_password"])
 
