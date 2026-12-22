@@ -1,0 +1,73 @@
+# the file is deployed by Dockhand as a Git stack
+# the secrets are set as Dockhand stack variables
+# the image tags are pinned by CI, so don't edit them by hand
+
+services:
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.2
+    container_name: website-cloudflared
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?set it in the Dockhand stack variables}
+    dns:
+      - 1.1.1.1
+      - 1.0.0.1
+    networks:
+      vlan240:
+        ipv4_address: 192.168.240.10
+      tunnel: {}
+
+  frontend:
+    image: ghcr.io/runvia/runvia.dev-frontend:eed5dc08908d994aa897ccd8296561b5831be75c
+    container_name: website-frontend
+    restart: unless-stopped
+    networks:
+      tunnel: {}
+      web: {}
+
+  backend:
+    image: ghcr.io/runvia/runvia.dev-backend:eed5dc08908d994aa897ccd8296561b5831be75c
+    container_name: website-backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://runvia:${POSTGRES_PASSWORD:?set it in the Dockhand stack variables}@website-db:5432/runvia
+      DATABASE_ECHO: ${DATABASE_ECHO:-False}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:?set it in the Dockhand stack variables}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set it in the Dockhand stack variables}
+      SECRET_KEY: ${SECRET_KEY:?set it in the Dockhand stack variables}
+      SESSION_SECRET_KEY: ${SESSION_SECRET_KEY:?set it in the Dockhand stack variables}
+    depends_on:
+      website-db:
+        condition: service_healthy
+    networks:
+      web: {}
+      web-db: {}
+
+  website-db:
+    image: postgres:16
+    container_name: website-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: runvia
+      POSTGRES_USER: runvia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in the Dockhand stack variables}
+    volumes:
+      - /opt/website/db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U runvia -d runvia"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      web-db: {}
+
+networks:
+  vlan240:
+    external: true
+  tunnel:
+    internal: true
+  web:
+    internal: true
+  web-db:
+    internal: true

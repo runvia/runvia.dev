@@ -3,6 +3,10 @@ name: CI
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: false
+
 on:
   push:
     branches: [develop, main]
@@ -94,3 +98,32 @@ jobs:
             ghcr.io/runvia/runvia.dev-${{ matrix.service }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+  pin:
+    name: Pin image tags
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Pin image tags in deploy/srv01/compose.yaml
+        env:
+          SHA: ${{ github.sha }}
+        run: |
+          sed -i -E "s#(ghcr\.io/runvia/runvia\.dev-(frontend|backend)):[0-9a-f]+#\1:$SHA#" deploy/srv01/compose.yaml
+          if git diff --quiet; then
+            echo "No changes detected already pinned to $SHA"
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -am "chore(srv01): pin images to ${SHA::7} [skip ci]"
+
+          git pull --rebase
+          git push
