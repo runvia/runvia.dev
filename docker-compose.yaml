@@ -98,6 +98,10 @@ services:
       - "traefik.http.routers.backend-admin-dev.middlewares=admin-addprefix-dev,security-headers-dev"
       - "traefik.http.routers.backend-admin-dev.service=backend-dev"
       - "traefik.http.middlewares.admin-addprefix-dev.addprefix.prefix=/api"
+    networks:
+      default:
+        aliases:
+          - backend
 
   traefik:
     image: traefik:v3
