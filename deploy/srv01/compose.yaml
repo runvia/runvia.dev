@@ -19,7 +19,7 @@ services:
       tunnel: {}
 
   frontend:
-    image: ghcr.io/runvia/runvia.dev-frontend:75296bdd2c6ba9ecf883aafc701155c307d28f70
+    image: ghcr.io/runvia/runvia.dev-frontend:cf84f7435e6804a14bb02eb5fa0cf4afd0fa38b3
     container_name: website-frontend
     restart: unless-stopped
     networks:
@@ -27,7 +27,7 @@ services:
       web: {}
 
   backend:
-    image: ghcr.io/runvia/runvia.dev-backend:75296bdd2c6ba9ecf883aafc701155c307d28f70
+    image: ghcr.io/runvia/runvia.dev-backend:cf84f7435e6804a14bb02eb5fa0cf4afd0fa38b3
     container_name: website-backend
     restart: unless-stopped
     environment:
